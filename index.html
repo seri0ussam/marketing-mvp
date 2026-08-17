@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Прототип: раздел «Маркетинг и контент» — Bitbanker 2.0</title>
+<style>
+  :root{
+    --bg:#F5F6F8; --surface:#FFFFFF; --surface-2:#FAFAFB;
+    --border:#E4E7EC; --border-2:#EAECF0;
+    --text:#101828; --text-2:#475467; --text-3:#98A2B3;
+    --primary:#3B5BFD; --primary-bg:#EEF1FF;
+    --success:#12B76A; --success-bg:#ECFDF3; --success-bd:#ABEFC6;
+    --warning:#F79009; --warning-bg:#FFFAEB; --warning-bd:#FEDF89;
+    --danger:#F04438;  --danger-bg:#FEF3F2;  --danger-bd:#FECDCA;
+    --info:#2E90FA;    --info-bg:#EFF8FF;    --info-bd:#B2DDFF;
+    --default-bg:#F2F4F7; --default-bd:#E4E7EC;
+    --radius:14px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45;}
+  .wrap{max-width:1280px;margin:0 auto;padding:20px 20px 60px;}
+
+  .page-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+  .page-hd h1{font-size:20px;font-weight:700;margin:0;}
+  .page-hd .sub{font-size:12.5px;color:var(--text-3);margin-top:3px;}
+
+  .tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:18px;flex-wrap:wrap;}
+  .tab{
+    padding:9px 16px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--text-2);cursor:pointer;
+    border:none;background:transparent;display:flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .tab:hover{background:var(--surface-2);}
+  .tab.active{background:var(--primary);color:#fff;}
+  .tab.stub{color:var(--text-3);}
+  .tab.stub .soon{font-size:10px;font-weight:700;background:var(--warning-bg);color:var(--warning);border:1px solid var(--warning-bd);padding:1px 6px;border-radius:6px;}
+  .tab.active.stub .soon{background:rgba(255,255,255,.25);color:#fff;border-color:transparent;}
+
+  .section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px;}
+  .section-ttl{font-size:14px;font-weight:700;margin:0 0 4px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  .section-ttl .hint{font-size:12px;font-weight:400;color:var(--text-3);}
+  .section-sub{font-size:12.5px;color:var(--text-3);margin-bottom:16px;}
+
+  .btn{border-radius:9px;border:1px solid var(--border);background:var(--surface);padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text);}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .btn.sm{padding:6px 12px;font-size:12px;}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--primary);padding:0;}
+
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;}
+  .toolbar input[type=text], .toolbar select{
+    border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-size:13px;background:var(--surface);color:var(--text);
+  }
+  .toolbar input[type=text]{min-width:240px;flex:1;}
+  .toolbar .spacer{flex:1;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{text-align:left;font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.03em;padding:0 10px 10px 0;font-weight:600;border-bottom:1px solid var(--border-2);}
+  tbody td{padding:11px 10px 11px 0;border-bottom:1px solid var(--border-2);vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr.clickable{cursor:pointer;}
+  tbody tr.clickable:hover{background:var(--surface-2);}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--text-2);}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:7px;font-size:11.5px;font-weight:600;border:1px solid transparent;white-space:nowrap;}
+  .badge.default{background:var(--default-bg);border-color:var(--default-bd);color:var(--text-2);}
+  .badge.success{background:var(--success-bg);border-color:var(--success-bd);color:var(--success);}
+  .badge.warning{background:var(--warning-bg);border-color:var(--warning-bd);color:var(--warning);}
+  .badge.info{background:var(--info-bg);border-color:var(--info-bd);color:var(--info);}
+  .badge.outline{background:var(--surface);border-color:var(--border);color:var(--text-2);}
+  .dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:2px;display:inline-block;}
+
+  .chip{background:var(--default-bg);border:1px solid var(--border-2);border-radius:7px;padding:3px 9px;font-size:11.5px;color:var(--text-2);}
+
+  .empty-hint{font-size:12.5px;color:var(--text-3);font-style:italic;}
+  .gap-tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;background:var(--warning-bg);color:var(--warning);border:1px solid var(--warning-bd);padding:1px 7px;border-radius:6px;margin-left:6px;white-space:nowrap;}
+  .gap-tag.info{background:var(--info-bg);color:var(--info);border-color:var(--info-bd);}
+
+  /* pagination-ish footer */
+  .table-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12.5px;color:var(--text-3);}
+
+  /* drawer / detail panel */
+  .drawer-overlay{position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;align-items:stretch;justify-content:flex-end;z-index:50;}
+  .drawer-overlay.open{display:flex;}
+  .drawer{width:560px;max-width:92vw;background:var(--surface);height:100%;overflow-y:auto;padding:24px 26px;box-shadow:-8px 0 24px rgba(16,24,40,.12);}
+  .drawer-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:10px;}
+  .drawer-hd h2{font-size:17px;margin:0 0 4px;}
+  .drawer-close{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer;color:var(--text-2);flex:0 0 auto;}
+  .drawer .field{margin-bottom:16px;}
+  .drawer .field label{display:block;font-size:11.5px;color:var(--text-3);text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px;font-weight:600;}
+  .drawer .field input[type=text], .drawer .field textarea, .drawer .field select{
+    width:100%;border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:13.5px;font-family:inherit;color:var(--text);background:var(--surface);
+  }
+  .drawer .field textarea{resize:vertical;}
+  .drawer .field .static{font-size:13.5px;}
+  .drawer .row-actions{display:flex;gap:8px;margin-top:20px;}
+
+  .client-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border-2);}
+  .client-row:first-child{border-top:none;}
+  .client-avatar{width:30px;height:30px;border-radius:8px;background:var(--primary-bg);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:0 0 auto;}
+  .client-row .nm{font-weight:600;font-size:13px;}
+  .client-row .em{font-size:12px;color:var(--text-3);}
+  .client-row .rm{margin-left:auto;color:var(--danger);cursor:pointer;font-size:12px;font-weight:600;}
+
+  .tag-color{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:7px;flex:0 0 auto;}
+
+  /* editor screen */
+  .editor-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;}
+  @media (max-width:980px){.editor-grid{grid-template-columns:1fr;}}
+  .locale-tabs{display:flex;gap:6px;margin-bottom:10px;}
+  .locale-tab{padding:6px 13px;border-radius:8px;font-size:12.5px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer;}
+  .locale-tab.active{background:var(--primary-bg);border-color:var(--primary);color:var(--primary);}
+  .code-editor{
+    width:100%;min-height:360px;border:1px solid var(--border);border-radius:10px;padding:14px;
+    font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.65;color:var(--text);background:#0B1220;color:#D0D5DD;
+    resize:vertical;
+  }
+  .var-list{display:flex;flex-wrap:wrap;gap:6px;}
+  .var-chip{background:var(--primary-bg);color:var(--primary);border:1px solid var(--border);border-radius:7px;padding:3px 9px;font-size:11.5px;font-family:ui-monospace,Menlo,monospace;font-weight:600;}
+  .preview-box{border:1px solid var(--border-2);border-radius:10px;padding:16px;background:var(--surface-2);font-size:13px;min-height:120px;}
+  .preview-box .psubject{font-weight:700;margin-bottom:10px;font-size:13.5px;}
+
+  .email-frame{border:1px solid var(--border-2);border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:0 1px 3px rgba(16,24,40,.06);}
+  .email-frame .meta{background:var(--surface-2);padding:11px 16px;border-bottom:1px solid var(--border-2);font-size:12px;color:var(--text-3);}
+  .email-frame .meta b{color:var(--text-2);font-weight:600;}
+  .email-frame .meta .subj{font-size:13.5px;font-weight:700;color:var(--text);margin-top:5px;}
+  .email-frame .body{padding:22px 24px;font-size:14px;line-height:1.65;color:#1D2939;background:#fff;}
+  .email-frame .body p{margin:0 0 12px;}
+  .email-frame .body p:last-child{margin-bottom:0;}
+
+  .sandbox-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+  .sandbox-row .vname{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--primary);background:var(--primary-bg);border-radius:6px;padding:4px 7px;flex:0 0 auto;min-width:92px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sandbox-row input{flex:1;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12.5px;font-family:inherit;color:var(--text);background:var(--surface);}
+
+  /* stub screen */
+  .stub-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 20px;text-align:center;color:var(--text-3);}
+  .stub-wrap .ic{width:56px;height:56px;border-radius:16px;background:var(--default-bg);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:16px;}
+  .stub-wrap h3{font-size:16px;color:var(--text);margin:0 0 6px;}
+  .stub-wrap p{font-size:13px;max-width:420px;margin:0;}
+  .stub-wrap .soon-badge{margin-top:14px;}
+
+  .locale-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--border-2);border-radius:10px;background:var(--surface-2);margin-bottom:10px;}
+  .locale-card .flag{width:34px;height:34px;border-radius:9px;background:var(--primary-bg);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;}
+  .locale-card .lname{font-weight:600;font-size:13.5px;}
+  .locale-card .lcode{font-size:11.5px;color:var(--text-3);font-family:ui-monospace,Menlo,monospace;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-hd">
+    <div>
+      <h1>Маркетинг и контент</h1>
+      <div class="sub">Группы, рассылки, шаблоны и локали — White Label «Bitbanker Global» · раздел построен вокруг реального сервиса <span class="mono" style="color:var(--text-3)">notification-api</span></div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+</div>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="if(event.target===this) closeDrawer()">
+  <div class="drawer" id="drawer"></div>
+</div>
+
+<script>
+/* ============================================================
+   ДАННЫЕ (репрезентативные, на основе реальных сидов и сущностей
+   apps/notification-api и apps/acl из monorepo-backend-feat-bitbanker)
+   ============================================================ */
+
+const EVENTS = [
+  {
+    "code": "request.2fa-notification.recover_password-email",
+    "name": "Восстановление пароля — код на email",
+    "category": "2FA",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.2fa-notification.signin-sms",
+    "name": "Вход в аккаунт — SMS-код",
+    "category": "2FA",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.2fa-notification.signin-sms-whatsapp",
+    "name": "Вход в аккаунт — код в WhatsApp",
+    "category": "2FA",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.2fa-notification.signin-email",
+    "name": "Вход в аккаунт — код на email",
+    "category": "2FA",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.2fa-notification.withdraw-email",
+    "name": "Вывод по vABS — код 2FA",
+    "category": "2FA",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.2fa-notification.send_crypto-email",
+    "name": "Исходящая крипто-транзакция — код 2FA",
+    "category": "2FA",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.2fa-notification.invoice_payment-email",
+    "name": "Оплата инвойса — код 2FA",
+    "category": "2FA",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.2fa-notification.change_email-email",
+    "name": "Смена email — код 2FA на email",
+    "category": "2FA",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.2fa-notification.change_password-sms-whatsapp",
+    "name": "Смена пароля — код 2FA в WhatsApp",
+    "category": "2FA",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.2fa-notification.change_password-email",
+    "name": "Смена пароля — код 2FA на email",
+    "category": "2FA",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.2fa-notification.change_password-sms",
+    "name": "Смена пароля — код 2FA по SMS",
+    "category": "2FA",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.2fa-notification.change_phone-sms-whatsapp",
+    "name": "Смена телефона — код 2FA в WhatsApp",
+    "category": "2FA",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.2fa-notification.change_phone-sms",
+    "name": "Смена телефона — код 2FA по SMS",
+    "category": "2FA",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.kyt.withdrawal-locked",
+    "name": "Вывод средств автоматически заблокирован (KYT)",
+    "category": "AML/KYT",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.kyb.approved",
+    "name": "KYB одобрен",
+    "category": "KYC/KYB",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.kyb.declined",
+    "name": "KYB отклонён",
+    "category": "KYC/KYB",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.kyc.approved",
+    "name": "KYC одобрен",
+    "category": "KYC/KYB",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.kyc.declined",
+    "name": "KYC отклонён",
+    "category": "KYC/KYB",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.kyc-liveness.updated",
+    "name": "Статус liveness-проверки обновлён",
+    "category": "KYC/KYB",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.identity-document.updated",
+    "name": "Статус документа обновлён",
+    "category": "KYC/KYB",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.kyc-step.executed",
+    "name": "Шаг KYC выполнен",
+    "category": "KYC/KYB",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.kyc-step.passed",
+    "name": "Шаг KYC пройден",
+    "category": "KYC/KYB",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-payment-plugin.otc-deal.email-created",
+    "name": "OTC: новая сделка ожидает подтверждения",
+    "category": "OTC",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.2fa-notification.otc_deal_confirm-email",
+    "name": "OTC: подтверждение сделки покупателем — код 2FA",
+    "category": "OTC",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.vabs-payment-plugin.otc-deal.email-completed-buyer",
+    "name": "OTC: сделка исполнена (покупателю)",
+    "category": "OTC",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.vabs-payment-plugin.otc-deal.email-completed-seller",
+    "name": "OTC: сделка исполнена (продавцу)",
+    "category": "OTC",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.vabs-payment-plugin.otc-deal.email-expired-buyer",
+    "name": "OTC: сделка истекла (покупателю)",
+    "category": "OTC",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.vabs-payment-plugin.otc-deal.email-expired-seller",
+    "name": "OTC: сделка истекла (продавцу)",
+    "category": "OTC",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.vabs-payment-plugin.otc-deal.email-rejected",
+    "name": "OTC: сделка отклонена покупателем",
+    "category": "OTC",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.vabs-payment-plugin.otc-deal.email-canceled",
+    "name": "OTC: сделка отменена продавцом",
+    "category": "OTC",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.2fa-notification.otc_deal_create-email",
+    "name": "OTC: создание сделки продавцом — код 2FA",
+    "category": "OTC",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.client.telegram-bot-disconnected",
+    "name": "Telegram-бот отключён от аккаунта",
+    "category": "Telegram",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.2fa-notification.tg_bot_transfer-email",
+    "name": "Перевод через Telegram-бота — код 2FA",
+    "category": "Telegram",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.client.tg-bot-link-email",
+    "name": "Привязка Telegram-бота — одноразовый код",
+    "category": "Telegram",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.vabs-payment-plugin.payment.new-attachments-1",
+    "name": "Добавлены новые вложения к операции (1)",
+    "category": "vABS / Платежи",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.vabs-payment-plugin.payment.new-attachments-2",
+    "name": "Добавлены новые вложения к операции (2)",
+    "category": "vABS / Платежи",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.vabs-payment-plugin.payment.status-update-completed",
+    "name": "Изменён статус операции",
+    "category": "vABS / Платежи",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-payment-plugin.virtual-balance.update-completed",
+    "name": "Обновлён баланс виртуального счёта",
+    "category": "vABS / Платежи",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-payment-plugin.payment.create-completed",
+    "name": "Создана новая операция",
+    "category": "vABS / Платежи",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.cards.auto-top-up-completed-email-notification",
+    "name": "Карты: автопополнение выполнено",
+    "category": "Карты",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.cards.auto-top-up-suspended-email-notification",
+    "name": "Карты: автопополнение приостановлено",
+    "category": "Карты",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.cards.ws.auto-top-up-suspended",
+    "name": "Карты: автопополнение приостановлено (WS)",
+    "category": "Карты",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.cards.issuance-completed-email-notification",
+    "name": "Карты: выпуск карты завершён",
+    "category": "Карты",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.cards.ws.3ds-challenge",
+    "name": "Карты: запрошено 3-D Secure подтверждение (WS)",
+    "category": "Карты",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.cards.otp-code-email-notification",
+    "name": "Карты: одноразовый код для операции",
+    "category": "Карты",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.cards.ws.top-up-completed",
+    "name": "Карты: пополнение карты завершено (WS)",
+    "category": "Карты",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.cards.ws.top-up-declined",
+    "name": "Карты: пополнение карты отклонено (WS)",
+    "category": "Карты",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.cards.ws.order-status",
+    "name": "Карты: статус заявки на выпуск изменён (WS)",
+    "category": "Карты",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.cards.ws.card-status",
+    "name": "Карты: статус карты изменён (WS)",
+    "category": "Карты",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.vabs-payment-plugin.cash-fiat-operation.completed",
+    "name": "Кассовая операция завершена",
+    "category": "Касса",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.vabs-payment-plugin.cash-fiat-operation.operator-code-sent",
+    "name": "Код подтверждения оператору кассы",
+    "category": "Касса",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.vabs-payment-plugin.cash-fiat-operation.created",
+    "name": "Создана заявка на кассовую операцию",
+    "category": "Касса",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.crypto.receive-transaction",
+    "name": "Входящая крипто-транзакция — зачисление",
+    "category": "Крипто",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.crypto-acquiring-plugin.invoice.paid",
+    "name": "Крипто-эквайринг: инвойс оплачен",
+    "category": "Крипто",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.crypto-acquiring-plugin.invoice.expired",
+    "name": "Крипто-эквайринг: инвойс просрочен",
+    "category": "Крипто",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.crypto-acquiring-plugin.invoice.created",
+    "name": "Крипто-эквайринг: инвойс создан",
+    "category": "Крипто",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.identity.send-info-to-contact",
+    "name": "Отправка информации на контакт клиента",
+    "category": "Прочее",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.transactions.share-transaction",
+    "name": "Отправка квитанции по транзакции",
+    "category": "Прочее",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.client.restore-password-email",
+    "name": "Восстановление пароля — ссылка/код на email",
+    "category": "Регистрация/Auth",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.client.register-email",
+    "name": "Привязка email — код подтверждения",
+    "category": "Регистрация/Auth",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.client.register-phone",
+    "name": "Привязка телефона — SMS-код",
+    "category": "Регистрация/Auth",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.client.register-phone-whatsapp",
+    "name": "Привязка телефона — код в WhatsApp",
+    "category": "Регистрация/Auth",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.client.registration-by-email",
+    "name": "Регистрация по email — код подтверждения",
+    "category": "Регистрация/Auth",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.client.registration-by-phone",
+    "name": "Регистрация по телефону — SMS-код",
+    "category": "Регистрация/Auth",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.client.registration-by-phone-whatsapp",
+    "name": "Регистрация по телефону — код в WhatsApp",
+    "category": "Регистрация/Auth",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.auth.session-revoked",
+    "name": "Сессии пользователя отозваны (принудительный выход)",
+    "category": "Регистрация/Auth",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.client.change-email",
+    "name": "Смена email — код подтверждения",
+    "category": "Регистрация/Auth",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "request.client.change-phone",
+    "name": "Смена телефона — SMS-код",
+    "category": "Регистрация/Auth",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.client.change-phone-whatsapp",
+    "name": "Смена телефона — код в WhatsApp",
+    "category": "Регистрация/Auth",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-requisites-plugin.request.assigned-to-executor",
+    "name": "Заявка по реквизитам назначена исполнителю (админ)",
+    "category": "Реквизиты",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-requisites-plugin.request.assigned",
+    "name": "Заявка по реквизитам назначена компании-исполнителю",
+    "category": "Реквизиты",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-requisites-plugin.request.rejected",
+    "name": "Заявка по реквизитам отклонена",
+    "category": "Реквизиты",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-requisites-plugin.request.needs-user-action",
+    "name": "Заявка по реквизитам — нужны уточнения от клиента",
+    "category": "Реквизиты",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-requisites-plugin.request.status-updated",
+    "name": "Заявка по реквизитам — статус изменён",
+    "category": "Реквизиты",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-requisites-plugin.deposit.completed",
+    "name": "Пополнение по реквизитам зачислено",
+    "category": "Реквизиты",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-requisites-plugin.request.created",
+    "name": "Создана заявка на вывод по реквизитам",
+    "category": "Реквизиты",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-requisites-plugin.request.sent-to-bank",
+    "name": "Средства по заявке отправлены в банк",
+    "category": "Реквизиты",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-sbp-plugin.sbp.panic",
+    "name": "СБП: внутренний алерт по неоплатам",
+    "category": "СБП",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-sbp-plugin.sbp.failed",
+    "name": "СБП: платёж не прошёл",
+    "category": "СБП",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-sbp-plugin.sbp.pending",
+    "name": "СБП: платёж ожидает оплаты",
+    "category": "СБП",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-sbp-plugin.sbp.confirmed",
+    "name": "СБП: пополнение подтверждено",
+    "category": "СБП",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-sbp-plugin.sbp.pending-limit-reached",
+    "name": "СБП: превышен лимит неоплаченных платежей",
+    "category": "СБП",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-sbp-plugin.sbp.warning",
+    "name": "СБП: предупреждение о неоплаченной покупке",
+    "category": "СБП",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.vabs-sbp-plugin.sbp.ban",
+    "name": "СБП: сервис заблокирован за неоплаты",
+    "category": "СБП",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.demo.ping",
+    "name": "Демонстрационное событие (ping)",
+    "category": "Технические",
+    "kind": "GENERAL",
+    "configured": true
+  },
+  {
+    "code": "request.transactions.status-notification",
+    "name": "Изменение статуса транзакции",
+    "category": "Технические",
+    "kind": "SYSTEM",
+    "configured": true
+  },
+  {
+    "code": "response.transaction.record-updated",
+    "name": "Обновлена запись транзакции",
+    "category": "Технические",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.distinct-transaction.record-updated",
+    "name": "Обновлена уникальная запись транзакции",
+    "category": "Технические",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.realtime-rates.update",
+    "name": "Обновление курсов в реальном времени (WS)",
+    "category": "Технические",
+    "kind": "GENERAL",
+    "configured": true
+  },
+  {
+    "code": "response.transaction.record-created",
+    "name": "Создана запись транзакции",
+    "category": "Технические",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "response.distinct-transaction.record-created",
+    "name": "Создана уникальная запись транзакции",
+    "category": "Технические",
+    "kind": "SYSTEM",
+    "configured": false
+  },
+  {
+    "code": "request.notification-api.send-ws-user-list",
+    "name": "Сокет-событие для списка пользователей",
+    "category": "Технические",
+    "kind": "GENERAL",
+    "configured": true
+  },
+  {
+    "code": "request.notification-api.send-ws-all",
+    "name": "Сокет-событие широковещательное",
+    "category": "Технические",
+    "kind": "GENERAL",
+    "configured": true
+  }
+];
+
+const TEMPLATES = [
+  {
+    id:'tpl-1', name:'requisites-request-created-email', type:'HTML',
+    events:['response.vabs-requisites-plugin.request.created'],
+    updatedAt:'12.08.2026',
+    vars:['amount','currencyTicker'],
+    content:
+`<mj-section>
+  <mj-column>
+    <mj-text font-size="18px" font-weight="700">
+      {{#tr "ru"}}Заявка на вывод принята{{else tr "ky"}}Чыгаруу өтүнүчү кабыл алынды{{else}}Withdrawal request received{{/tr}}
+    </mj-text>
+    <mj-text>
+      {{#tr "ru"}}Сумма: {{amount}} {{currencyTicker}}. Мы уведомим вас об изменении статуса.{{else}}
+      Amount: {{amount}} {{currencyTicker}}. We'll notify you once the status changes.{{/tr}}
+    </mj-text>
+  </mj-column>
+</mj-section>`
+  },
+  {
+    id:'tpl-2', name:'sign-in-email', type:'HTML',
+    events:['request.2fa-notification.signin-email'],
+    updatedAt:'03.07.2026',
+    vars:['token'],
+    content:
+`<mj-section>
+  <mj-column>
+    <mj-text font-size="18px" font-weight="700">{{loc en="Sign-in code" ru="Код для входа" ky="Кирүү коду"}}</mj-text>
+    <mj-text font-size="28px" font-weight="800">{{token}}</mj-text>
+    <mj-text>{{loc en="Never share this code with anyone." ru="Никому не сообщайте этот код." ky="Бул кодду эч кимге бербеңиз."}}</mj-text>
+  </mj-column>
+</mj-section>`
+  },
+  {
+    id:'tpl-3', name:'otc-deal-created-email', type:'HTML',
+    events:['response.vabs-payment-plugin.otc-deal.email-created'],
+    updatedAt:'28.06.2026',
+    vars:['referenceNumber','sellerEmail','amount','baseTicker','price','quoteTicker','cost','comment'],
+    content:
+`<mj-section>
+  <mj-column>
+    <mj-text font-size="18px" font-weight="700">{{#tr "ru"}}Новая OTC-сделка{{else}}New OTC deal{{/tr}} #{{referenceNumber}}</mj-text>
+    <mj-text>
+      {{#tr "ru"}}Продавец {{sellerEmail}} предлагает {{amount}} {{baseTicker}} по цене {{price}} {{quoteTicker}}.
+      Итого: {{cost}} {{quoteTicker}}.{{else}}
+      Seller {{sellerEmail}} offers {{amount}} {{baseTicker}} at {{price}} {{quoteTicker}}. Total: {{cost}} {{quoteTicker}}.{{/tr}}
+    </mj-text>
+    {{#if comment}}<mj-text>{{comment}}</mj-text>{{/if}}
+  </mj-column>
+</mj-section>`
+  },
+  {
+    id:'tpl-4', name:'cash-operation-created-email', type:'HTML',
+    events:['response.vabs-payment-plugin.cash-fiat-operation.created'],
+    updatedAt:'19.05.2026',
+    vars:['operationType','feeAmount','currencySymbol','amount','totalAmount','requestCode'],
+    content:
+`<mj-section>
+  <mj-column>
+    <mj-text font-size="18px" font-weight="700">{{loc ru="Заявка на кассовую операцию создана" en="Cash operation request created"}}</mj-text>
+    <mj-text>{{loc ru="Тип" en="Type"}}: {{operationType}}</mj-text>
+    <mj-text>{{loc ru="Сумма" en="Amount"}}: {{amount}} {{currencySymbol}} ({{loc ru="комиссия" en="fee"}} {{feeAmount}} {{currencySymbol}})</mj-text>
+    <mj-text>{{loc ru="Итого" en="Total"}}: {{totalAmount}} {{currencySymbol}}</mj-text>
+    <mj-text font-weight="700">{{loc ru="Код заявки" en="Request code"}}: {{requestCode}}</mj-text>
+  </mj-column>
+</mj-section>`
+  },
+  {
+    id:'tpl-5', name:'sbp-warning-email', type:'HTML',
+    events:['response.vabs-sbp-plugin.sbp.warning'],
+    updatedAt:'02.05.2026',
+    vars:[],
+    content:
+`<mj-section>
+  <mj-column>
+    {{#tr "ru"}}
+      <mj-text font-size="16px" font-weight="700" color="#F79009">Внимание: неоплаченная покупка через СБП</mj-text>
+      <mj-text>Пожалуйста, завершите оплату в ближайшее время, иначе сервис может быть временно ограничен.</mj-text>
+    {{else tr "ky"}}
+      <mj-text font-size="16px" font-weight="700" color="#F79009">Көңүл буруңуз: СБП аркылуу төлөнбөгөн сатып алуу</mj-text>
+    {{else}}
+      <mj-text font-size="16px" font-weight="700" color="#F79009">Warning: unpaid SBP purchase</mj-text>
+      <mj-text>Please complete the payment soon, otherwise the service may be temporarily limited.</mj-text>
+    {{/tr}}
+  </mj-column>
+</mj-section>`
+  },
+  {
+    id:'tpl-6', name:'withdrawal-locked-email', type:'HTML',
+    events:['request.kyt.withdrawal-locked'],
+    updatedAt:'14.04.2026',
+    vars:['title','reasonText','blockedUntil','lockId'],
+    content:
+`<mj-section>
+  <mj-column>
+    <mj-text font-size="18px" font-weight="700" color="#F04438">{{title}}</mj-text>
+    <mj-text>{{reasonText}}</mj-text>
+    <mj-text>{{loc ru="Блокировка снимется" en="Lock will be lifted"}}: {{blockedUntil}}</mj-text>
+    <mj-text class="mono">ID: {{lockId}}</mj-text>
+  </mj-column>
+</mj-section>`
+  },
+  {
+    id:'tpl-7', name:'cards-issuance-success-email', type:'HTML',
+    events:['response.cards.issuance-completed-email-notification'],
+    updatedAt:'22.03.2026',
+    vars:['title','label','maskedNumber','cardholderName','expiresAt','cardType','programName','issuedAt'],
+    content:
+`<mj-section>
+  <mj-column>
+    <mj-text font-size="18px" font-weight="700">{{title}}</mj-text>
+    <mj-text>{{label}}: {{maskedNumber}} ({{cardType}})</mj-text>
+    <mj-text>{{loc ru="Держатель" en="Cardholder"}}: {{cardholderName}}</mj-text>
+    <mj-text>{{loc ru="Действует до" en="Expires"}}: {{expiresAt}}</mj-text>
+  </mj-column>
+</mj-section>`
+  },
+  {
+    id:'tpl-8', name:'recover-password-auth-email', type:'HTML',
+    events:['request.client.restore-password-email'],
+    updatedAt:'09.03.2026',
+    vars:['code'],
+    content:
+`<mj-section>
+  <mj-column>
+    <mj-text font-size="18px" font-weight="700">{{loc ru="Восстановление пароля" en="Password recovery"}}</mj-text>
+    <mj-text font-size="26px" font-weight="800">{{code}}</mj-text>
+  </mj-column>
+</mj-section>`
+  },
+];
+
+const TAGS = [
+  {id:'tag-1', name:'VIP', color:'#7A5AF8', count:184, createdAt:'02.02.2026'},
+  {id:'tag-2', name:'Высокий риск (ручной контроль)', color:'#F04438', count:37, createdAt:'14.03.2026'},
+  {id:'tag-3', name:'Партнёрский трафик — B2B', color:'#2E90FA', count:512, createdAt:'28.03.2026'},
+  {id:'tag-4', name:'Не подтвердили KYC 30+ дней', color:'#F79009', count:96, createdAt:'11.05.2026'},
+  {id:'tag-5', name:'Бета-тестеры мобильного приложения', color:'#12B76A', count:63, createdAt:'20.06.2026'},
+];
+
+const TAG_CLIENTS_SEED = {
+  'tag-1': [
+    {name:'Иван Петров', email:'ivan.petrov@example.com'},
+    {name:'ООО «Крипто Трейд»', email:'deals@cryptotrade.example'},
+    {name:'Мария Смирнова', email:'maria.smirnova@example.com'},
+  ],
+  'tag-2': [
+    {name:'Unknown Wallet Co.', email:'compliance@unknownwallet.example'},
+  ],
+  'tag-3': [
+    {name:'Партнёр «Alfa Group»', email:'ops@alfagroup.example'},
+    {name:'Партнёр «Neo Exchange»', email:'support@neoexchange.example'},
+  ],
+  'tag-4': [
+    {name:'Смирнов А.А.', email:'smirnov.aa@example.com'},
+  ],
+  'tag-5': [
+    {name:'Иван Петров', email:'ivan.petrov@example.com'},
+  ],
+};
+
+/* Генератор клиентов тега для демонстрации пагинации — детерминированный, без localStorage */
+const FIRST_NAMES = ['Иван','Мария','Алексей','Ольга','Дмитрий','Екатерина','Сергей','Анна','Павел','Наталья','Игорь','Юлия','Артём','Виктория','Максим','Елена','Роман','Дарья','Тимур','Вера'];
+const LAST_NAMES = ['Петров','Смирнова','Кузнецов','Иванова','Соколов','Попова','Лебедев','Новикова','Морозов','Волкова','Алексеев','Егорова','Кириллов','Фёдорова','Данилов'];
+const TAG_CLIENTS_POOL = {};
+function getTagPool(tagId){
+  if(TAG_CLIENTS_POOL[tagId]) return TAG_CLIENTS_POOL[tagId];
+  const tag = TAGS.find(t=>t.id===tagId);
+  const pool = [...(TAG_CLIENTS_SEED[tagId]||[])];
+  const target = Math.min(tag.count, 47);
+  let i = 0;
+  while(pool.length < target){
+    const fn = FIRST_NAMES[i % FIRST_NAMES.length];
+    const ln = LAST_NAMES[(i*3+1) % LAST_NAMES.length];
+    pool.push({name:`${fn} ${ln}`, email:`${fn.toLowerCase()}.${ln.toLowerCase()}${i}@example.com`});
+    i++;
+  }
+  TAG_CLIENTS_POOL[tagId] = pool;
+  return pool;
+}
+
+const WHITELABEL = {
+  name:'Bitbanker Global',
+  defaultLang:'ru',
+  availableLocales:['ru','en','ky'],
+};
+const LOCALE_LABEL = {ru:'Русский', en:'English', ky:'Кыргызча'};
+
+/* ============================================================
+   НАВИГАЦИЯ ПО ВКЛАДКАМ
+   ============================================================ */
+const TABS = [
+  {key:'groups', label:'Группы', stub:false},
+  {key:'mailings', label:'Рассылки', stub:false},
+  {key:'templates', label:'Шаблоны', stub:false},
+  {key:'locales', label:'Локали', stub:false},
+  {key:'footer', label:'Футер', stub:true},
+  {key:'infoboxes', label:'Инфобоксы', stub:true},
+  {key:'banners', label:'Баннеры', stub:true},
+  {key:'faq', label:'FAQ', stub:true},
+];
+let activeTab = 'mailings';
+let mailingFilter = {q:'', category:'', status:'', page:1, perPage:10};
+let templateEditorId = null;
+let templateLocale = 'ru';
+let tagDrawer = {tagId:null, query:'', page:1, perPage:8, selected:new Set()};
+let sandboxValues = {};
+let sandboxForTemplateId = null;
+
+function renderTabs(){
+  const el = document.getElementById('tabs');
+  el.innerHTML = TABS.map(t => `
+    <button class="tab ${t.key===activeTab?'active':''} ${t.stub?'stub':''}" onclick="setTab('${t.key}')">
+      ${t.label} ${t.stub ? '<span class="soon">Скоро</span>' : ''}
+    </button>`).join('');
+}
+function setTab(key){ activeTab = key; render(); }
+
+function render(){
+  renderTabs();
+  const root = document.getElementById('content');
+  if(activeTab==='groups') root.innerHTML = renderGroups();
+  else if(activeTab==='mailings'){ root.innerHTML = renderMailings(); renderMailingsTable(); }
+  else if(activeTab==='templates') root.innerHTML = templateEditorId ? renderTemplateEditor() : renderTemplatesList();
+  else if(activeTab==='locales') root.innerHTML = renderLocales();
+  else root.innerHTML = renderStub(TABS.find(t=>t.key===activeTab));
+}
+
+/* ============================================================
+   ГРУППЫ (ТЕГИ)
+   ============================================================ */
+function renderGroups(){
+  return `
+    <div class="section">
+      <div class="section-ttl">
+        Группы пользователей (теги)
+        <button class="btn primary sm" onclick="openCreateTag()">+ Создать тег</button>
+      </div>
+      <div class="section-sub">Произвольная маркировка клиентов тегом — новая сущность, требует доработки бэка (сервис <span class="mono">identity</span>). Используется для будущей адресности контента (баннеры, инфобоксы); адресная рассылка «по тегу» — вне объёма v1, см. открытый вопрос №2 в SRS.</div>
+      <table>
+        <thead><tr><th>Тег</th><th>Клиентов</th><th>Создан</th><th></th></tr></thead>
+        <tbody>
+          ${TAGS.map(t=>`
+            <tr class="clickable" onclick="openTag('${t.id}')">
+              <td><span class="tag-color" style="background:${t.color}"></span><b>${t.name}</b></td>
+              <td>${t.count}</td>
+              <td class="mono">${t.createdAt}</td>
+              <td style="text-align:right;"><button class="btn ghost sm" onclick="event.stopPropagation(); openTag('${t.id}')">Открыть →</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function openTag(id){
+  tagDrawer = {tagId:id, query:'', page:1, perPage:8, selected:new Set()};
+  const tag = TAGS.find(t=>t.id===id);
+  showDrawer(`
+    <div class="drawer-hd">
+      <div>
+        <h2><span class="tag-color" style="background:${tag.color}"></span>${tag.name}</h2>
+        <div class="empty-hint">${tag.count} клиентов помечены этим тегом</div>
+      </div>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="field">
+      <label>Название тега</label>
+      <input type="text" value="${tag.name}">
+    </div>
+    <div class="field">
+      <label>Добавить клиента</label>
+      <input type="text" placeholder="Поиск по email или ID клиента…">
+    </div>
+    <div class="field">
+      <label>Клиенты с этим тегом</label>
+      <input type="text" placeholder="Поиск среди клиентов тега по имени или email…" style="margin-bottom:10px;" oninput="tagDrawer.query=this.value; tagDrawer.page=1; renderTagClientList();">
+      <div id="tagClientListWrap"></div>
+    </div>
+    <div class="row-actions">
+      <button class="btn primary" onclick="alert('Сохранено (демо)')">Сохранить</button>
+      <button class="btn" style="color:var(--danger);border-color:var(--danger-bd);" onclick="alert('Удаление тега (демо)')">Удалить тег</button>
+    </div>
+  `);
+  renderTagClientList();
+}
+
+function getTagFilteredPool(){
+  const pool = getTagPool(tagDrawer.tagId);
+  const q = tagDrawer.query.trim().toLowerCase();
+  return q ? pool.filter(c=>c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)) : pool;
+}
+function getTagPageItems(){
+  const filtered = getTagFilteredPool();
+  const start = (tagDrawer.page-1)*tagDrawer.perPage;
+  return {items: filtered.slice(start, start+tagDrawer.perPage), total: filtered.length};
+}
+function renderTagClientList(){
+  const wrap = document.getElementById('tagClientListWrap');
+  if(!wrap) return;
+  const {items, total} = getTagPageItems();
+  const totalPages = Math.max(1, Math.ceil(total/tagDrawer.perPage));
+  if(tagDrawer.page>totalPages) tagDrawer.page = totalPages;
+  const allOnPageSelected = items.length>0 && items.every(c=>tagDrawer.selected.has(c.email));
+  wrap.innerHTML = `
+    ${tagDrawer.selected.size>0 ? `
+      <div style="display:flex;align-items:center;gap:10px;background:var(--danger-bg);border:1px solid var(--danger-bd);border-radius:9px;padding:8px 12px;margin-bottom:8px;">
+        <span style="font-size:12.5px;color:var(--danger);font-weight:600;">Выбрано: ${tagDrawer.selected.size}</span>
+        <button class="btn sm" style="margin-left:auto;color:var(--danger);border-color:var(--danger-bd);" onclick="bulkRemoveTagClients()">Снять тег с выбранных</button>
+        <button class="btn sm ghost" onclick="tagDrawer.selected.clear(); renderTagClientList();">Сбросить выбор</button>
+      </div>` : ''}
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 0 8px;border-bottom:1px solid var(--border-2);">
+      <input type="checkbox" ${allOnPageSelected?'checked':''} onchange="toggleSelectAllOnPage(this.checked)">
+      <span class="empty-hint">Выбрать все на странице (${items.length})</span>
+    </div>
+    ${items.length ? items.map(c=>`
+      <div class="client-row">
+        <input type="checkbox" ${tagDrawer.selected.has(c.email)?'checked':''} onchange="toggleTagClientSelect('${c.email}')">
+        <div class="client-avatar">${c.name.slice(0,2).toUpperCase()}</div>
+        <div>
+          <div class="nm">${c.name}</div>
+          <div class="em">${c.email}</div>
+        </div>
+        <div class="rm" onclick="tagDrawer.selected=new Set(['${c.email}']); bulkRemoveTagClients();">Убрать</div>
+      </div>`).join('') : '<div class="empty-hint" style="padding:14px 0;">Ничего не найдено</div>'}
+    <div class="table-foot">
+      <span>Стр. ${tagDrawer.page} из ${totalPages} · всего ${total}</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn sm" ${tagDrawer.page<=1?'disabled':''} onclick="tagDrawer.page--; renderTagClientList();">← Назад</button>
+        <button class="btn sm" ${tagDrawer.page>=totalPages?'disabled':''} onclick="tagDrawer.page++; renderTagClientList();">Вперёд →</button>
+      </span>
+    </div>
+  `;
+}
+function toggleTagClientSelect(email){
+  if(tagDrawer.selected.has(email)) tagDrawer.selected.delete(email); else tagDrawer.selected.add(email);
+  renderTagClientList();
+}
+function toggleSelectAllOnPage(checked){
+  const {items} = getTagPageItems();
+  items.forEach(c => checked ? tagDrawer.selected.add(c.email) : tagDrawer.selected.delete(c.email));
+  renderTagClientList();
+}
+function bulkRemoveTagClients(){
+  const tag = TAGS.find(t=>t.id===tagDrawer.tagId);
+  const n = tagDrawer.selected.size;
+  if(n===0) return;
+  if(!confirm(`Снять тег «${tag.name}» с ${n} выбранных клиентов? (демо: mutation unassignClientTag)`)) return;
+  TAG_CLIENTS_POOL[tag.id] = getTagPool(tag.id).filter(c => !tagDrawer.selected.has(c.email));
+  tag.count = Math.max(0, tag.count - n);
+  tagDrawer.selected.clear();
+  openTag(tag.id);
+}
+
+function openCreateTag(){
+  showDrawer(`
+    <div class="drawer-hd">
+      <div><h2>Новый тег</h2><div class="empty-hint">Создаст запись ClientTag — новая мутация (см. §5.2 SRS)</div></div>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="field"><label>Название</label><input type="text" placeholder="Например: Крупные клиенты"></div>
+    <div class="field"><label>Цвет метки</label>
+      <div style="display:flex;gap:8px;">
+        ${['#7A5AF8','#F04438','#2E90FA','#F79009','#12B76A','#DD2590'].map(c=>`<div onclick="this.parentElement.querySelectorAll('div').forEach(d=>d.style.outline='none');this.style.outline='2px solid '+'${c}'" style="width:26px;height:26px;border-radius:8px;background:${c};cursor:pointer;"></div>`).join('')}
+      </div>
+    </div>
+    <div class="row-actions"><button class="btn primary" onclick="alert('Тег создан (демо)'); closeDrawer();">Создать</button></div>
+  `);
+}
+
+/* ============================================================
+   РАССЫЛКИ (СОБЫТИЯ)
+   ============================================================ */
+function renderMailings(){
+  const cats = [...new Set(EVENTS.map(e=>e.category))].sort();
+  const filtered = EVENTS.filter(e=>{
+    if(mailingFilter.q && !(e.name.toLowerCase().includes(mailingFilter.q.toLowerCase()) || e.code.toLowerCase().includes(mailingFilter.q.toLowerCase()))) return false;
+    if(mailingFilter.category && e.category!==mailingFilter.category) return false;
+    if(mailingFilter.status==='configured' && !e.configured) return false;
+    if(mailingFilter.status==='not_configured' && e.configured) return false;
+    return true;
+  });
+  const configuredCount = EVENTS.filter(e=>e.configured).length;
+
+  return `
+    <div class="section">
+      <div class="section-ttl">
+        Каталог событий
+        <span class="hint">${EVENTS.length} событий (Pattern) · ${configuredCount} подключено · ${EVENTS.length-configuredCount} без шаблона</span>
+      </div>
+      <div class="section-sub">Событие — техническая единица <span class="mono">notification-api</span> (сущность <span class="mono">Pattern</span>). «Подключено» значит, что у события есть хотя бы одна привязанная <span class="mono">Configuration</span> (шаблон+канал) — иначе событие генерируется в системе, но никуда не долетает.</div>
+      <div class="toolbar">
+        <input type="text" id="mSearch" placeholder="Поиск по названию или коду события…" oninput="mailingFilter.q=this.value; mailingFilter.page=1; renderMailingsTable();">
+        <select id="mCategory" onchange="mailingFilter.category=this.value; mailingFilter.page=1; renderMailingsTable();">
+          <option value="">Все категории</option>
+          ${cats.map(c=>`<option value="${c}">${c}</option>`).join('')}
+        </select>
+        <select id="mStatus" onchange="mailingFilter.status=this.value; mailingFilter.page=1; renderMailingsTable();">
+          <option value="">Любой статус</option>
+          <option value="configured">Подключено</option>
+          <option value="not_configured">Нет шаблона</option>
+        </select>
+      </div>
+      <div id="mailingsTableWrap"></div>
+    </div>
+  `;
+}
+
+function renderMailingsTable(){
+  const wrap = document.getElementById('mailingsTableWrap');
+  if(!wrap) return;
+  const filtered = EVENTS.filter(e=>{
+    if(mailingFilter.q && !(e.name.toLowerCase().includes(mailingFilter.q.toLowerCase()) || e.code.toLowerCase().includes(mailingFilter.q.toLowerCase()))) return false;
+    if(mailingFilter.category && e.category!==mailingFilter.category) return false;
+    if(mailingFilter.status==='configured' && !e.configured) return false;
+    if(mailingFilter.status==='not_configured' && e.configured) return false;
+    return true;
+  });
+  const totalPages = Math.max(1, Math.ceil(filtered.length/mailingFilter.perPage));
+  if(mailingFilter.page>totalPages) mailingFilter.page = totalPages;
+  if(mailingFilter.page<1) mailingFilter.page = 1;
+  const start = (mailingFilter.page-1)*mailingFilter.perPage;
+  const pageItems = filtered.slice(start, start+mailingFilter.perPage);
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th>Название</th><th>Код события</th><th>Категория</th><th>Тип</th><th>Статус</th></tr></thead>
+      <tbody>
+        ${pageItems.map(e=>`
+          <tr class="clickable" onclick="openEvent('${e.code}')">
+            <td><b>${e.name}</b></td>
+            <td class="mono">${e.code}</td>
+            <td><span class="chip">${e.category}</span></td>
+            <td><span class="badge outline">${e.kind}</span></td>
+            <td>${e.configured
+              ? '<span class="badge success dot">Подключено</span>'
+              : '<span class="badge warning dot">Нет шаблона</span>'}</td>
+          </tr>`).join('')}
+        ${pageItems.length===0 ? '<tr><td colspan="5"><span class="empty-hint">Ничего не найдено</span></td></tr>' : ''}
+      </tbody>
+    </table>
+    <div class="table-foot">
+      <span>Показано ${pageItems.length ? start+1 : 0}–${start+pageItems.length} из ${filtered.length}</span>
+      <span style="display:flex;gap:8px;align-items:center;">
+        <button class="btn sm" ${mailingFilter.page<=1?'disabled':''} onclick="mailingFilter.page--; renderMailingsTable();">← Назад</button>
+        <span class="mono" style="font-size:12px;">${mailingFilter.page} / ${totalPages}</span>
+        <button class="btn sm" ${mailingFilter.page>=totalPages?'disabled':''} onclick="mailingFilter.page++; renderMailingsTable();">Вперёд →</button>
+      </span>
+    </div>
+  `;
+}
+
+function openEvent(code){
+  const e = EVENTS.find(x=>x.code===code);
+  const linkedTemplates = TEMPLATES.filter(t=>t.events.includes(code));
+  showDrawer(`
+    <div class="drawer-hd">
+      <div>
+        <h2>${e.name}</h2>
+        <div class="mono empty-hint">${e.code}</div>
+      </div>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="field">
+      <label>Человекочитаемое название <span class="gap-tag info">Pattern.description</span></label>
+      <input type="text" value="${e.name}">
+    </div>
+    <div class="field">
+      <label>Категория</label>
+      <div class="static"><span class="chip">${e.category}</span> <span class="badge outline" style="margin-left:6px;">${e.kind}</span></div>
+    </div>
+    <div class="field">
+      <label>Подключённые шаблоны (Configuration)</label>
+      ${linkedTemplates.length ? linkedTemplates.map(t=>`
+        <div class="client-row">
+          <div class="client-avatar">✉</div>
+          <div><div class="nm">${t.name}</div><div class="em">Канал: Email · обновлён ${t.updatedAt}</div></div>
+          <div class="rm" style="color:var(--primary);" onclick="templateEditorId='${t.id}'; templateLocale='ru'; closeDrawer(); setTab('templates');">Открыть →</div>
+        </div>`).join('')
+        : '<span class="empty-hint">Нет подключённого шаблона — событие не отправляется ни по одному каналу</span>'}
+    </div>
+    <div class="row-actions">
+      <button class="btn primary" onclick="alert('Сохранено (демо)')">Сохранить название</button>
+      <button class="btn" onclick="alert('Переход к созданию Configuration (демо)')">${linkedTemplates.length?'Подключить ещё канал':'Подключить шаблон'}</button>
+    </div>
+  `);
+}
+
+/* ============================================================
+   ШАБЛОНЫ
+   ============================================================ */
+function renderTemplatesList(){
+  return `
+    <div class="section">
+      <div class="section-ttl">
+        Шаблоны
+        <button class="btn primary sm" onclick="openCreateTemplateDrawer()">+ Создать шаблон</button>
+      </div>
+      <div class="section-sub">Показаны репрезентативные шаблоны из каталога <span class="mono">apps/notification-api/src/templates</span> (всего в системе 54 актуальных). Текст — Handlebars (<span class="mono">{{var}}</span>), локали переключаются внутри одного и того же текста через <span class="mono">{{#tr}}</span>/<span class="mono">{{loc}}</span> — см. §7.3 SRS.</div>
+      <table>
+        <thead><tr><th>Название</th><th>Тип</th><th>Событие</th><th>Переменных</th><th>Обновлён</th></tr></thead>
+        <tbody>
+          ${TEMPLATES.map(t=>`
+            <tr class="clickable" onclick="templateEditorId='${t.id}'; templateLocale='ru'; render();">
+              <td class="mono">${t.name}</td>
+              <td><span class="badge outline">${t.type}</span></td>
+              <td>${t.events.length ? (EVENTS.find(e=>e.code===t.events[0])||{name:t.events[0]}).name : '<span class="empty-hint">не подключён</span>'}</td>
+              <td>${t.vars.length ? t.vars.length : '<span class="empty-hint">—</span>'}</td>
+              <td class="mono">${t.updatedAt}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+      <div class="table-foot"><span>Показано ${TEMPLATES.length} из 54 · <a href="#" onclick="return false;" style="color:var(--primary);text-decoration:none;">открыть полный список</a></span></div>
+    </div>`;
+}
+
+function openCreateTemplateDrawer(){
+  showDrawer(`
+    <div class="drawer-hd">
+      <div><h2>Новый шаблон</h2><div class="empty-hint">mutation createNotificationTemplate — см. §11 SRS</div></div>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="field">
+      <label>Название</label>
+      <input type="text" id="newTplName" placeholder="Например: sbp-daily-limit-overrun-email">
+    </div>
+    <div class="field">
+      <label>Тип</label>
+      <select id="newTplType">
+        <option value="HTML">HTML</option>
+        <option value="Text">Text</option>
+        <option value="Markdown">Markdown</option>
+        <option value="MarkdownV2">MarkdownV2</option>
+        <option value="Embed">Embed</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Начальное содержимое</label>
+      <select id="newTplBase">
+        <option value="">Пустой шаблон</option>
+        ${TEMPLATES.map(t=>`<option value="${t.id}">Скопировать из «${t.name}»</option>`).join('')}
+      </select>
+    </div>
+    <div class="row-actions">
+      <button class="btn primary" onclick="createTemplate()">Создать</button>
+    </div>
+  `);
+}
+
+function createTemplate(){
+  const name = document.getElementById('newTplName').value.trim();
+  if(!name){ alert('Введите название шаблона'); return; }
+  const type = document.getElementById('newTplType').value;
+  const baseId = document.getElementById('newTplBase').value;
+  const base = TEMPLATES.find(t=>t.id===baseId);
+  const id = 'tpl-new-'+Math.random().toString(36).slice(2,7);
+  const content = base ? base.content : `<mj-section>\n  <mj-column>\n    <mj-text font-size="16px" font-weight="700">{{#tr "ru"}}Заголовок письма{{else}}Email title{{/tr}}</mj-text>\n    <mj-text>{{#tr "ru"}}Текст письма с переменной {{amount}}.{{else}}Email body with a {{amount}} variable.{{/tr}}</mj-text>\n  </mj-column>\n</mj-section>`;
+  TEMPLATES.push({id, name, type, events:[], updatedAt: new Date().toLocaleDateString('ru-RU'), vars: extractVars(content), content});
+  closeDrawer();
+  templateEditorId = id;
+  templateLocale = 'ru';
+  render();
+}
+
+function deleteTemplate(id){
+  const t = TEMPLATES.find(x=>x.id===id);
+  if(!t) return;
+  if(t.events.length){ alert('Нельзя удалить: шаблон подключён к событиям. Сначала отключите его во всех Configuration.'); return; }
+  if(!confirm(`Удалить шаблон «${t.name}»? В текущей GraphQL-схеме notification-api мутации deleteNotificationTemplate нет — см. §11 SRS (это доработка бэка, здесь показано, как это будет выглядеть).`)) return;
+  const idx = TEMPLATES.findIndex(x=>x.id===id);
+  TEMPLATES.splice(idx,1);
+  templateEditorId = null;
+  render();
+}
+
+function extractVars(content){
+  const found = new Set();
+  const re = /\{\{\s*([a-zA-Z0-9_.]+)\s*(?:\}\}|\s)/g;
+  let m;
+  while((m = re.exec(content))){
+    const v = m[1];
+    if(!['#tr','else','/tr','#if','/if','loc'].includes(v) && !v.startsWith('#') && !v.startsWith('/')) found.add(v);
+  }
+  return [...found];
+}
+
+function renderTemplateEditor(){
+  const t = TEMPLATES.find(x=>x.id===templateEditorId);
+  const vars = extractVars(t.content);
+
+  if(sandboxForTemplateId !== t.id){
+    sandboxValues = {};
+    vars.forEach(v => sandboxValues[v] = defaultSampleValue(v));
+    sandboxForTemplateId = t.id;
+  } else {
+    vars.forEach(v => { if(sandboxValues[v] === undefined) sandboxValues[v] = defaultSampleValue(v); });
+  }
+
+  const localeMentioned = {
+    ru: t.content.includes('"ru"') || t.content.includes('ru='),
+    en: t.content.includes('"en"') || t.content.includes('en=') || !t.content.includes('{{#tr') ,
+    ky: t.content.includes('"ky"') || t.content.includes('ky='),
+  };
+  return `
+    <div class="section">
+      <div class="section-ttl">
+        <span><button class="btn ghost sm" onclick="templateEditorId=null; render();">← Все шаблоны</button></span>
+        <span class="hint">Событие: ${t.events.length ? (EVENTS.find(e=>e.code===t.events[0])||{name:t.events[0]}).name : 'не подключён ни к одному событию'}</span>
+      </div>
+      <div class="section-sub mono">${t.name} · тип ${t.type} · обновлён ${t.updatedAt}</div>
+
+      <div class="editor-grid">
+        <div>
+          <div class="locale-tabs">
+            ${WHITELABEL.availableLocales.map(l=>`
+              <button class="locale-tab ${l===templateLocale?'active':''}" onclick="templateLocale='${l}'; render();">
+                ${LOCALE_LABEL[l]} ${localeMentioned[l] ? '' : '<span class="gap-tag" style="margin-left:4px;">нет блока</span>'}
+              </button>`).join('')}
+          </div>
+          <div class="empty-hint" style="margin-bottom:8px;">Вкладка подсвечивает язык — сохранение всегда идёт одним текстом целиком (см. §3.3 SRS: локаль встроена в контент через <span class="mono">{{#tr}}</span>/<span class="mono">{{loc}}</span>, отдельной записи на локаль в БД нет).</div>
+          <textarea class="code-editor" id="tplContent" oninput="onTplContentInput()">${t.content}</textarea>
+          <div class="row-actions">
+            <button class="btn primary" onclick="alert('Сохранено (демо): mutation updateNotificationTemplate')">Сохранить</button>
+            <button class="btn" onclick="render();">Отменить изменения</button>
+            ${t.events.length
+              ? `<button class="btn" disabled title="Сначала отключите шаблон от ${t.events.length} событий" style="margin-left:auto;color:var(--text-3);border-color:var(--border);cursor:not-allowed;">Удалить шаблон</button>`
+              : `<button class="btn" style="margin-left:auto;color:var(--danger);border-color:var(--danger-bd);" onclick="deleteTemplate('${t.id}')">Удалить шаблон</button>`}
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label>Песочница переменных <span class="gap-tag info">пощупайте подстановку</span></label>
+            <div class="empty-hint" style="margin-bottom:8px;">Введите тестовое значение — live-превью справа сразу обновится. Так наглядно видно, как <span class="mono">{{amount}}</span> и другие ключи-атрибуты превращаются в реальный текст письма (см. §3.1–3.2 SRS).</div>
+            <div id="sandboxFields">${renderSandboxFields(vars)}</div>
+          </div>
+          <div class="field">
+            <label>Live-превью <span class="gap-tag">рендер без отправки — доработка бэка, см. §11 SRS</span></label>
+            <div id="previewFrame">${renderEmailPreview(t)}</div>
+          </div>
+          <div class="field">
+            <label>Подключено к событиям</label>
+            ${t.events.length ? t.events.map(code=>{
+              const ev = EVENTS.find(e=>e.code===code);
+              return `<div class="chip" style="display:inline-block;margin:0 6px 6px 0;">${ev?ev.name:code}</div>`;
+            }).join('') : '<span class="empty-hint">Шаблон ещё не подключён ни к одному событию (см. §6.3 SRS — «Назначение шаблона на событие»)</span>'}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderSandboxFields(vars){
+  if(!vars.length) return '<span class="empty-hint">В тексте не найдено переменных {{...}}</span>';
+  return vars.map(v=>`
+    <div class="sandbox-row">
+      <span class="vname">{{${v}}}</span>
+      <input type="text" value="${String(sandboxValues[v] ?? '').replace(/"/g,'&quot;')}" placeholder="тестовое значение…" oninput="onSandboxInput('${v}', this.value)">
+    </div>`).join('');
+}
+
+function onSandboxInput(v, val){
+  sandboxValues[v] = val;
+  const t = TEMPLATES.find(x=>x.id===templateEditorId);
+  const frame = document.getElementById('previewFrame');
+  if(frame) frame.innerHTML = renderEmailPreview(t);
+}
+
+function renderEmailPreview(t){
+  return `
+    <div class="email-frame">
+      <div class="meta">
+        <div><b>От:</b> Bitbanker &lt;no-reply@bitbanker.example&gt;</div>
+        <div><b>Кому:</b> клиент@example.com</div>
+        <div class="subj">${previewSubject(t)}</div>
+      </div>
+      <div class="body">${previewBody(t)}</div>
+    </div>`;
+}
+
+function onTplContentInput(){
+  const ta = document.getElementById('tplContent');
+  const t = TEMPLATES.find(x=>x.id===templateEditorId);
+  t.content = ta.value;
+  const vars = extractVars(t.content);
+  vars.forEach(v => { if(sandboxValues[v] === undefined) sandboxValues[v] = defaultSampleValue(v); });
+  const sf = document.getElementById('sandboxFields');
+  if(sf) sf.innerHTML = renderSandboxFields(vars);
+  const frame = document.getElementById('previewFrame');
+  if(frame) frame.innerHTML = renderEmailPreview(t);
+}
+
+const SAMPLE_VALUES = {amount:'120.00', currencyTicker:'USDT', token:'482913', referenceNumber:'REF-4471',
+  sellerEmail:'trader@example.com', baseTicker:'BTC', price:'64 200', quoteTicker:'USDT', cost:'2 568.00',
+  comment:'', operationType:'Пополнение', feeAmount:'2.50', currencySymbol:'USD', totalAmount:'122.50',
+  requestCode:'REQ-9021', title:'Вывод средств заблокирован', reasonText:'Превышен дневной лимит.',
+  blockedUntil:'18.08.2026 10:00', lockId:'lock-771', label:'Карта', maskedNumber:'•••• 7743',
+  cardholderName:'Иван Петров', expiresAt:'08/29', cardType:'Mastercard', code:'392017'};
+function defaultSampleValue(v){ return SAMPLE_VALUES[v] !== undefined ? SAMPLE_VALUES[v] : ''; }
+
+function previewSubject(t){
+  const map = {
+    'tpl-1':'Заявка на вывод принята', 'tpl-2':'Код для входа', 'tpl-3':'Новая OTC-сделка #REF-4471',
+    'tpl-4':'Заявка на кассовую операцию создана', 'tpl-5':'Внимание: неоплаченная покупка через СБП',
+    'tpl-6':'Вывод средств заблокирован', 'tpl-7':'Выпуск карты завершён', 'tpl-8':'Восстановление пароля',
+  };
+  return map[t.id] || (sandboxValues.title || t.name);
+}
+function previewBody(t){
+  let html = t.content
+    .replace(/\{\{#tr\s+"ru"\}\}([\s\S]*?)\{\{else[\s\S]*?\}\}[\s\S]*?\{\{\/tr\}\}/g, '$1')
+    .replace(/\{\{loc[^}]*ru="([^"]*)"[^}]*\}\}/g, '$1')
+    .replace(/<mj-section>|<\/mj-section>|<mj-column>|<\/mj-column>/g,'')
+    .replace(/<mj-text[^>]*>/g,'<p>').replace(/<\/mj-text>/g,'</p>')
+    .replace(/\{\{#if[^}]*\}\}|\{\{\/if\}\}/g,'');
+  const vars = extractVars(t.content);
+  vars.forEach(v=>{
+    const raw = sandboxValues[v];
+    const val = (raw !== undefined && raw !== '')
+      ? raw
+      : `<span style="background:var(--warning-bg);color:var(--warning);padding:1px 5px;border-radius:5px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;">{{${v}}}</span>`;
+    html = html.split(`{{${v}}}`).join(val);
+  });
+  return html;
+}
+
+/* ============================================================
+   ЛОКАЛИ
+   ============================================================ */
+function renderLocales(){
+  return `
+    <div class="section">
+      <div class="section-ttl">Локали White Label «${WHITELABEL.name}»</div>
+      <div class="section-sub">Список — read-only, источник правды: <span class="mono">WhitelabelEntity.availableLocales</span> / <span class="mono">defaultLang</span> (сервис <span class="mono">apps/acl</span>). Управление списком локалей WL — отдельный раздел настроек, не «Маркетинг и контент» (см. §8.2 SRS).</div>
+      ${WHITELABEL.availableLocales.map(l=>`
+        <div class="locale-card">
+          <div class="flag">${l.toUpperCase()}</div>
+          <div>
+            <div class="lname">${LOCALE_LABEL[l]} ${l===WHITELABEL.defaultLang ? '<span class="badge success" style="margin-left:6px;">По умолчанию</span>' : ''}</div>
+            <div class="lcode">${l}</div>
+          </div>
+        </div>`).join('')}
+      <div class="row-actions">
+        <button class="btn" onclick="alert('Переход в Настройки → White Label (демо)')">Изменить в настройках White Label →</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-ttl">Фолбэк локали письма <span class="gap-tag">см. открытый вопрос №6 в SRS</span></div>
+      <div class="section-sub" style="margin-bottom:0;">Реальный порядок в notification-api: локаль клиента (<span class="mono">Client.locale</span>) → если не задана — <span class="mono">DEFAULT_LOCALE</span> сервиса (env, сейчас <b>en</b>). Локаль WL по умолчанию (<b>${WHITELABEL.defaultLang}</b>) в этой цепочке сегодня не участвует — это несовпадение с ожидаемым поведением зафиксировано как открытый вопрос.</div>
+    </div>`;
+}
+
+/* ============================================================
+   ЗАГЛУШКИ
+   ============================================================ */
+const STUB_META = {
+  footer: {icon:'▤', title:'Футер', text:'Структура подвала сайта отдельно для Личного кабинета и Лендинга/FAQ, mobile/desktop версии, ссылки и соцсети.'},
+  infoboxes: {icon:'ⓘ', title:'Инфобоксы', text:'Настраиваемые уведомления на страницах ЛК: видимость, тип (инфо/варнинг), Markdown-контент, кнопка-ссылка.'},
+  banners: {icon:'▭', title:'Баннеры', text:'Слайдер баннеров на главной ЛК с таргетингом по группам пользователей и лимитами показов/закрытий.'},
+  faq: {icon:'?', title:'FAQ', text:'База знаний: разделы → статьи, Markdown, SEO, публикация и локализация контента.'},
+};
+function renderStub(tab){
+  const m = STUB_META[tab.key];
+  return `
+    <div class="section">
+      <div class="stub-wrap">
+        <div class="ic">${m.icon}</div>
+        <h3>${m.title}</h3>
+        <p>${m.text}</p>
+        <p style="margin-top:10px;">Раздел появится в одной из следующих версий «Маркетинга и контента».</p>
+        <span class="badge warning soon-badge">Скоро</span>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   DRAWER helpers
+   ============================================================ */
+function showDrawer(html){
+  document.getElementById('drawer').innerHTML = html;
+  document.getElementById('drawerOverlay').classList.add('open');
+}
+function closeDrawer(){
+  document.getElementById('drawerOverlay').classList.remove('open');
+}
+
+render();
+</script>
+</body>
+</html>
